@@ -14,4 +14,8 @@
       community.general.npm:
         name: '@prisma/language-server'
         global: true
+    - name: Install mermaid cli
+      community.general.npm:
+        name: mermaid
+        global: true
 
