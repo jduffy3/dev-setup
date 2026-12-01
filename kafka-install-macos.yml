@@ -3,7 +3,7 @@
   hosts: localhost
   become: false
   pre_tasks:
-    - include_tasks: tasks/homebrew-exists.yml
+    - include_tasks: tasks/require-homebrew.yml
   tasks:
     - name: Installing Homebrew Packages
       homebrew:

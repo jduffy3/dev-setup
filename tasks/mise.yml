@@ -1,0 +1,11 @@
+    - name: install mise
+      ansible.builtin.shell: curl -fsSL https://mise.run | sh
+      args:
+        creates: "{{ home_dir }}/.local/bin/mise"
+
+    - name: install global tools from ~/.config/mise/config.toml
+      ansible.builtin.command: "{{ home_dir }}/.local/bin/mise install --yes"
+      args:
+        chdir: "{{ home_dir }}"
+      register: mise_install
+      changed_when: "'all tools are installed' not in (mise_install.stdout + mise_install.stderr)"

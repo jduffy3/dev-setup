@@ -32,18 +32,20 @@
           set HOMEBREW_CASK_PASSWORD for non-interactive runs.
       when: homebrew_privileged_password | length == 0
     - include_tasks: tasks/require-homebrew.yml
-    - include_tasks: tasks/ohmyzsh-install.yml
     - name: Developer dir exists
-      stat:
+      ansible.builtin.file:
         path: "{{ home_dir }}/Developer"
-      register: developer_dir
-    - name: create Developer dir
-      shell: mkdir "{{ home_dir }}/Developer"
-      when: developer_dir.stat.exists == false
+        state: directory
   tasks:
     - include_tasks: tasks/brew-dev-env.yml
     - include_tasks: tasks/git.yml
   post_tasks:
+    # Without a real ~/.config, stow would replace it with a single link into
+    # the repo and apps would write their data into the dotfiles checkout.
+    - name: ~/.config is a directory
+      ansible.builtin.file:
+        path: "{{ home_dir }}/.config"
+        state: directory
     - name: .dotfiles exists
       stat:
         path: "{{ dotfiles_dir }}"
@@ -61,3 +63,8 @@
             msg: >-
               Skipped stow because files already exist. Resolve manually (move into .backup dir)
               Original error: {{ stow_result.stderr | default('unknown error') }}
+    # after stow, so the installer keeps the linked ~/.zshrc instead of
+    # writing its template (which would make stow conflict)
+    - include_tasks: tasks/ohmyzsh-install.yml
+    # after stow, so ~/.config/mise/config.toml exists for `mise install`
+    - include_tasks: tasks/mise.yml

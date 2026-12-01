@@ -1,23 +1,49 @@
 # dev-setup
 
-A ansible playbook to setup your shiny new (mac) laptop.
+An Ansible playbook to set up a new Mac.
+
+`ansible-macos-setup.yml`:
+
+1. Installs Homebrew formulae and casks (`tasks/brew-dev-env.yml`), trusting the
+   third-party taps they come from.
+2. Clones [.dotfiles](https://github.com/jduffy3/.dotfiles) to
+   `~/Developer/jduffy3/.dotfiles` and links it into `$HOME` with
+   `stow --dotfiles`.
+3. Installs Oh My Zsh, keeping the linked `~/.zshrc`.
+4. Installs [mise](https://mise.jdx.dev) and runs `mise install` for the global
+   tools in the dotfiles' `dot-config/mise/config.toml`.
+
+It is safe to re-run. It also updates Homebrew and upgrades all installed
+packages.
 
 ## Prerequisites
 
-1. Install brew
+1. Install Homebrew:
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> $HOME/.zprofile
-eval "$(/opt/homebrew/bin/brew shellenv)"
-```
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   Don't add `brew shellenv` to `~/.zprofile` as the installer suggests. The
+   dotfiles' `.zprofile` already does that, and an existing file blocks Stow.
 
 2. `brew install ansible`
 
-3. Setup ssh keys https://github.com/settings/keys
+3. Add an SSH key to GitHub (https://github.com/settings/keys) so the dotfiles
+   repo can be cloned.
 
-4. Run playbook
+## Run
 
-`ansible-playbook ansible-macos-setup.yml`
+```sh
+ansible-playbook ansible-macos-setup.yml
+```
 
-Early in the run the playbook prompts once for your macOS password so Docker Desktop (installed via Homebrew Cask) can run its privileged post-install steps. If you do **not** want an interactive prompt, export `HOMEBREW_CASK_PASSWORD` with the same password before running Ansible.
+Early in the run the playbook prompts once for your macOS password so casks
+such as Docker Desktop can run their privileged install steps. To skip the
+prompt, export `HOMEBREW_CASK_PASSWORD` with the same password first.
+
+If Stow reports conflicts (for example a `~/.zshrc` or `~/.zprofile` that
+already exists), the playbook skips linking and says so. Move those files aside and run it again.
+
+`kafka-install-macos.yml` separately installs Kafka and its libraries.

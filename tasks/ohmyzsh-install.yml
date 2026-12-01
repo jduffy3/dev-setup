@@ -1,7 +1,5 @@
-    - name: has oh-my-zsh
-      stat:
-        path: ~/.oh-my-zsh
-      register: has_oh_my_zsh
     - name: install oh-my-zsh
-      shell: curl -L https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh | sh
-      when: has_oh_my_zsh.stat.exists == false
+      ansible.builtin.shell: |
+        RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+      args:
+        creates: "{{ home_dir }}/.oh-my-zsh"

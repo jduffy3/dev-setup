@@ -1,3 +1,18 @@
+    # Homebrew refuses to load formulae/casks from third-party taps until
+    # they are trusted (`brew trust`).
+    - name: Adding third-party taps
+      community.general.homebrew_tap:
+        name:
+        - nikitabobko/tap
+        state: present
+      when: homebrew_check.stat.exists
+
+    - name: Trusting third-party taps
+      ansible.builtin.command: brew trust --tap nikitabobko/tap
+      register: brew_trust
+      changed_when: "'Trusted tap' in brew_trust.stdout"
+      when: homebrew_check.stat.exists
+
     - name: Installing Homebrew Cask Packages
       homebrew_cask:
         name:
@@ -25,7 +40,6 @@
         name:
         - ripgrep
         - libyaml
-        - asdf
         - bat
         - postgresql
         - gh
@@ -37,7 +51,6 @@
         - docker-compose
         - git
         - jq
-        - opencode
         - sqlite
         - tree
         - tree-sitter-cli
